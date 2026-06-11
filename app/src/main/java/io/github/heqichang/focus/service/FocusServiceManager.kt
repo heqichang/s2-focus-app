@@ -16,6 +16,11 @@ object FocusServiceManager {
     private val _isFocusing = MutableLiveData<Boolean>(false)
     val isFocusing: LiveData<Boolean> = _isFocusing
 
+    @Volatile
+    private var _isFocusingSync = false
+
+    fun isFocusingSync(): Boolean = _isFocusingSync
+
     private val _remainingTimeMs = MutableLiveData<Long>(0L)
     val remainingTimeMs: LiveData<Long> = _remainingTimeMs
 
@@ -52,6 +57,7 @@ object FocusServiceManager {
         _totalDurationMs.postValue(totalMs)
         _remainingTimeMs.postValue(totalMs)
         _isFocusing.postValue(true)
+        _isFocusingSync = true
     }
 
     fun onTimeTick(remainingMs: Long) {
@@ -60,6 +66,7 @@ object FocusServiceManager {
 
     fun onSessionStopped() {
         _isFocusing.postValue(false)
+        _isFocusingSync = false
         _remainingTimeMs.postValue(0L)
         _totalDurationMs.postValue(0L)
         _currentSession.postValue(null)

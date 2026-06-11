@@ -16,20 +16,47 @@ class FocusAccessibilityService : AccessibilityService() {
         const val ACTION_BLOCK_APP = "io.github.heqichang.focus.ACTION_BLOCK_APP"
         const val EXTRA_BLOCKED_PACKAGE = "blocked_package"
 
+        @Volatile
         var isServiceRunning = false
 
         fun isServiceEnabled(context: Context): Boolean {
             return PermissionChecker.isAccessibilityServiceEnabled(context)
+        }
+
+        @Volatile
+        private var whitelistCache: Set<String> = emptySet()
+
+        fun updateWhitelistCache(whitelist: Set<String>) {
+            whitelistCache = whitelist
+        }
+
+        fun isPackageWhitelisted(pkg: String): Boolean {
+            return whitelistCache.contains(pkg)
         }
     }
 
     private var lastBlockTime: Long = 0L
     private val whitelistRepository = WhitelistRepository.getInstance()
     private val serviceScope = CoroutineScope(Dispatchers.IO)
+    private var cacheUpdateJob: kotlinx.coroutines.Job? = null
 
     override fun onServiceConnected() {
         super.onServiceConnected()
         isServiceRunning = true
+        startWhitelistCacheUpdater()
+    }
+
+    private fun startWhitelistCacheUpdater() {
+        cacheUpdateJob?.cancel()
+        cacheUpdateJob = serviceScope.launch {
+            while (isServiceRunning) {
+                runCatching {
+                    val whitelist = whitelistRepository.getWhitelistPackageNames()
+                    whitelistCache = whitelist
+                }
+                kotlinx.coroutines.delay(2000L)
+            }
+        }
     }
 
     override fun onInterrupt() {}
@@ -39,21 +66,26 @@ class FocusAccessibilityService : AccessibilityService() {
         val pkg = event.packageName?.toString() ?: return
 
         val now = System.currentTimeMillis()
-        if (now - lastBlockTime < 800L) return
 
         serviceScope.launch {
-            if (!whitelistRepository.isInWhitelist(pkg) && FocusServiceManager.isFocusing.value == true) {
-                lastBlockTime = now
-                val intent = Intent(ACTION_BLOCK_APP)
-                intent.setPackage(packageName)
-                intent.putExtra(EXTRA_BLOCKED_PACKAGE, pkg)
-                sendBroadcast(intent)
+            val isFocusing = FocusServiceManager.isFocusingSync()
+            val inWhitelist = whitelistCache.contains(pkg) || whitelistRepository.isInWhitelist(pkg)
+
+            if (!inWhitelist && isFocusing) {
+                if (now - lastBlockTime >= 600L) {
+                    lastBlockTime = now
+                    val intent = Intent(ACTION_BLOCK_APP)
+                    intent.setPackage(packageName)
+                    intent.putExtra(EXTRA_BLOCKED_PACKAGE, pkg)
+                    sendBroadcast(intent)
+                }
             }
         }
     }
 
     override fun onDestroy() {
         isServiceRunning = false
+        cacheUpdateJob?.cancel()
         super.onDestroy()
     }
 }

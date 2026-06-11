@@ -22,6 +22,7 @@ import androidx.core.app.NotificationCompat
 import io.github.heqichang.focus.R
 import io.github.heqichang.focus.data.FocusHistoryRepository
 import io.github.heqichang.focus.data.FocusPreferencesRepository
+import io.github.heqichang.focus.data.WhitelistRepository
 import io.github.heqichang.focus.model.FocusSession
 import io.github.heqichang.focus.ui.lock.LockActivity
 import io.github.heqichang.focus.ui.summary.SummaryActivity
@@ -50,9 +51,13 @@ class FocusForegroundService : Service() {
     private var currentSession: FocusSession? = null
     private var lastNotificationUpdateMs: Long = 0L
     private var blockReceiver: BroadcastReceiver? = null
+    private var watchdogHandler: Handler? = null
+    private var watchdogRunnable: Runnable? = null
+    private val usageStatsManager by lazy { getSystemService(Context.USAGE_STATS_SERVICE) as android.app.usage.UsageStatsManager }
 
     private val historyRepository = FocusHistoryRepository.getInstance()
     private val preferencesRepository = FocusPreferencesRepository.getInstance()
+    private val whitelistRepository = WhitelistRepository.getInstance()
     private val serviceScope = CoroutineScope(Dispatchers.IO)
 
     override fun onCreate() {
@@ -142,12 +147,67 @@ class FocusForegroundService : Service() {
         }.start()
 
         FocusServiceManager.onSessionStarted(currentSession!!, totalDurationMs)
+        serviceScope.launch {
+            val whitelist = whitelistRepository.getWhitelistPackageNames()
+            FocusAccessibilityService.updateWhitelistCache(whitelist)
+        }
         launchLockActivity()
+        startWatchdog()
+    }
+
+    private fun startWatchdog() {
+        watchdogHandler = Handler(Looper.getMainLooper())
+        watchdogRunnable = object : Runnable {
+            override fun run() {
+                checkForegroundApp()
+                watchdogHandler?.postDelayed(this, 2000L)
+            }
+        }
+        watchdogHandler?.postDelayed(watchdogRunnable!!, 2000L)
+    }
+
+    private fun stopWatchdog() {
+        watchdogRunnable?.let { watchdogHandler?.removeCallbacks(it) }
+        watchdogHandler = null
+        watchdogRunnable = null
+    }
+
+    private fun checkForegroundApp() {
+        if (!FocusServiceManager.isFocusingSync()) return
+        val foregroundPkg = getForegroundPackageName() ?: return
+        if (foregroundPkg == packageName) return
+        serviceScope.launch {
+            val whitelistRepo = WhitelistRepository.getInstance()
+            val inWhitelist = whitelistRepo.isInWhitelist(foregroundPkg)
+            if (!inWhitelist) {
+                launchLockActivity()
+            }
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun getForegroundPackageName(): String? {
+        val time = System.currentTimeMillis()
+        val stats = usageStatsManager.queryUsageStats(
+            android.app.usage.UsageStatsManager.INTERVAL_BEST,
+            time - 10000,
+            time
+        )
+        if (stats.isNullOrEmpty()) return null
+        var recentStats: android.app.usage.UsageStats? = null
+        for (s in stats) {
+            if (recentStats == null || s.lastTimeUsed > recentStats.lastTimeUsed) {
+                recentStats = s
+            }
+        }
+        return recentStats?.packageName
     }
 
     private fun stopFocus(isCompleted: Boolean) {
         countDownTimer?.cancel()
         countDownTimer = null
+
+        stopWatchdog()
 
         wakeLock?.let {
             if (it.isHeld) it.release()
@@ -293,6 +353,7 @@ class FocusForegroundService : Service() {
     override fun onDestroy() {
         countDownTimer?.cancel()
         countDownTimer = null
+        stopWatchdog()
         wakeLock?.let {
             if (it.isHeld) it.release()
         }

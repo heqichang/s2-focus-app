@@ -49,6 +49,8 @@ class LockActivity : AppCompatActivity() {
         }
     }
 
+    private var isLeavingForWhitelistApp = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setupWindow()
@@ -126,10 +128,12 @@ class LockActivity : AppCompatActivity() {
 
     private fun setupClickListeners() {
         binding.btnPhone.setOnClickListener {
+            isLeavingForWhitelistApp = true
             startActivity(Intent(Intent.ACTION_DIAL))
         }
 
         binding.btnEmergency.setOnClickListener {
+            isLeavingForWhitelistApp = true
             showEmergencyNumberDialog()
         }
 
@@ -167,9 +171,14 @@ class LockActivity : AppCompatActivity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (!hasFocus && FocusServiceManager.isFocusing.value == true) {
+        if (!hasFocus && FocusServiceManager.isFocusing.value == true && !isLeavingForWhitelistApp) {
             Handler(Looper.getMainLooper()).postDelayed({ moveTaskToFront() }, 200L)
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        isLeavingForWhitelistApp = false
     }
 
     @Suppress("DEPRECATION")
