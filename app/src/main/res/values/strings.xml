@@ -1,3 +1,129 @@
 <resources>
-    <string name="app_name">focus</string>
+    <string name="app_name">专注</string>
+    <string name="accessibility_service_description">专注应用 - 用于检测您是否切换到其他应用，从而实现非白名单应用拦截。我们不会收集任何个人数据，所有数据仅用于本地锁定功能。</string>
+
+    <string name="summary_activity_label">专注结果</string>
+    <string name="summary_title_success">太棒了！</string>
+    <string name="summary_title_failed">本次专注未完成</string>
+    <string name="summary_duration_completed">本次专注时长 %1$s</string>
+    <string name="summary_duration_failed">已专注 %1$s / 总时长 %2$s</string>
+    <string name="summary_duration_unknown">本次专注时长未知</string>
+    <string name="summary_time_range">本次专注：%1$s - %2$s</string>
+    <string name="summary_back_home">返回首页</string>
+
+    <string name="history_title">专注历史</string>
+    <string name="history_back">返回</string>
+    <string name="history_clear">清空</string>
+    <string name="history_empty">暂无专注记录，开始你的第一次专注吧！</string>
+    <string name="history_stats_format">总专注 %1$d 次 · 累计 %2$d 小时 %3$d 分钟</string>
+    <string name="history_clear_dialog_title">清空所有记录</string>
+    <string name="history_clear_dialog_message">确定要清空所有专注历史记录吗？此操作不可恢复。</string>
+    <string name="history_clear_dialog_confirm">确定清空</string>
+    <string name="history_delete_dialog_title">删除此记录</string>
+    <string name="history_delete_dialog_message">确定要删除这条专注记录吗？</string>
+    <string name="history_delete_dialog_confirm">删除</string>
+    <string name="history_dialog_cancel">取消</string>
+    <string name="history_session_completed_format">%1$d 分钟 · 已完成</string>
+    <string name="history_session_failed_format">%1$d/%2$d 分钟 · 中途放弃</string>
+
+    <string name="home_title">专注当下</string>
+    <string name="home_select_duration_hint">请选择专注时长</string>
+    <string name="home_btn_view_focusing">查看专注中</string>
+    <string name="home_btn_start_focus">开始专注</string>
+    <string name="home_duration_min">5</string>
+    <string name="home_duration_max">240</string>
+    <string name="home_duration_invalid_toast">专注时长需在 %1$d - %2$d 分钟之间</string>
+    <string name="home_start_confirm_title">开始专注</string>
+    <string name="home_start_confirm_message">确定开始 %1$d 分钟专注？期间仅可使用白名单中的应用。</string>
+    <string name="dialog_confirm">确定</string>
+    <string name="dialog_cancel">取消</string>
+
+    <string name="notif_permission_granted">通知权限已开启</string>
+    <string name="notif_permission_denied">未开启通知权限，专注状态通知可能无法显示</string>
+
+    <string name="a11y_service_dialog_title">无障碍服务未运行</string>
+    <string name="a11y_service_dialog_message">无障碍服务未运行，请重新开启以确保专注功能正常工作。</string>
+    <string name="a11y_service_dialog_positive">去开启</string>
+    <string name="a11y_service_dialog_negative">稍后</string>
+
+    <string name="perm_status_enabled">已开启</string>
+    <string name="perm_status_disabled">未开启</string>
+    <string name="perm_guide_btn_start">开始使用</string>
+
+    <string name="lock_encourage_1">保持专注，你正在变得更好</string>
+    <string name="lock_encourage_2">距离自由还有剩余时间</string>
+    <string name="lock_encourage_3">远离手机，拥抱当下</string>
+    <string name="lock_encourage_4">专注的时光，成就更好的你</string>
+    <string name="lock_encourage_5">每一次坚持都是进步</string>
+    <string name="lock_encourage_6">放下手机，聆听内心</string>
+
+    <string name="lock_emergency_title">紧急退出确认</string>
+    <string name="lock_emergency_message_step1">此操作将终止本次专注，记录为中途放弃。还需点击确认 %1$d 次</string>
+    <string name="lock_emergency_message_step2">最后一次确认！是否确定终止本次专注？本次记录将标记为「中途放弃」</string>
+    <string name="lock_emergency_message_final">最终确认：终止本次专注，记录将标记为「中途放弃」</string>
+    <string name="lock_emergency_confirm">确认</string>
+    <string name="lock_emergency_confirm_final">确认终止</string>
+    <string name="lock_emergency_cancel">取消</string>
+
+    <string name="lock_stop_title">停止专注</string>
+    <string name="lock_stop_message">确定要停止本次专注吗？</string>
+
+    <string name="lock_emergency_number_title">选择紧急号码</string>
+    <string name="lock_emergency_110">110 - 报警</string>
+    <string name="lock_emergency_120">120 - 急救</string>
+    <string name="lock_emergency_119">119 - 火警</string>
+    <string name="lock_emergency_122">122 - 交通事故</string>
+
+    <string name="notif_channel_focus">专注中</string>
+    <string name="notif_focus_title">专注中</string>
+    <string name="notif_focus_content">剩余时间 %1$s</string>
+    <string name="notif_focus_action_stop">停止专注</string>
+
+    <string name="whitelist_title">白名单管理</string>
+    <string name="whitelist_save">保存</string>
+    <string name="whitelist_default_hint">默认白名单不可移除</string>
+
+    <string name="unit_minute">分钟</string>
+    <string name="unit_hour">小时</string>
+    <string name="duration_format_hm">%1$d 小时 %2$d 分钟</string>
+    <string name="duration_format_h">%1$d 小时</string>
+    <string name="duration_format_m">%1$d 分钟</string>
+
+    <string name="perm_guide_welcome_title">欢迎使用专注</string>
+    <string name="perm_guide_welcome_subtitle">请先开启以下权限，以保证应用正常工作</string>
+    <string name="perm_guide_a11y_title">无障碍服务</string>
+    <string name="perm_guide_a11y_desc">用于检测您是否切换到其他应用，实现拦截功能。我们不会收集任何个人数据。</string>
+    <string name="perm_guide_usage_title">使用情况访问权限</string>
+    <string name="perm_guide_usage_desc">辅助检测前台运行的应用，确保锁定机制准确生效。</string>
+    <string name="perm_guide_overlay_title">显示在其他应用上层</string>
+    <string name="perm_guide_overlay_desc">用于显示锁定遮罩页面，覆盖其他应用界面。</string>
+    <string name="perm_guide_btn_goto">去开启</string>
+
+    <string name="home_preset_25">25 分钟</string>
+    <string name="home_preset_45">45 分钟</string>
+    <string name="home_preset_60">60 分钟</string>
+    <string name="home_quick_duration_label">快捷时长</string>
+    <string name="home_custom_label">自定义</string>
+    <string name="home_custom_hint">输入时长</string>
+    <string name="home_custom_suffix">分钟</string>
+    <string name="home_custom_range_hint">(5 - 240 分钟)</string>
+    <string name="cd_history">历史记录</string>
+    <string name="cd_whitelist">白名单设置</string>
+    <string name="cd_clear">清空</string>
+
+    <string name="lock_btn_phone">电话</string>
+    <string name="lock_btn_emergency_contact">紧急联系人</string>
+    <string name="lock_btn_emergency_exit">紧急退出</string>
+
+    <string name="whitelist_toolbar_title">白名单设置</string>
+    <string name="whitelist_item_default_hint">默认项，不可移除</string>
+    <string name="whitelist_app_name_placeholder">应用名称</string>
+
+    <string name="preview_summary_icon_success">✓</string>
+    <string name="preview_summary_title_success">太棒了！</string>
+    <string name="preview_summary_duration">本次专注时长 25 分钟</string>
+    <string name="preview_summary_time_range">本次专注：2026-06-11 10:30 - 11:15</string>
+    <string name="preview_summary_stats">今日已完成 0 次专注 · 累计 0 分钟</string>
+    <string name="preview_lock_encourage">保持专注，你正在变得更好</string>
+    <string name="preview_history_item">45 分钟 · 已完成</string>
 </resources>
